@@ -1,52 +1,59 @@
-"""Write the excuse this entry is staking its reputation on.
+"""The Faster Route: a late-to-work excuse in one line.
 
-The gag is the modern commute in miniature: the navigation app
-promised a faster route, and the faster route turned out to be a
-tour. The list escalates from car parks to a wedding to passing
-your own street, which is the moment every driver recognises.
+Every driver knows this morning. The navigation app spotted a
+shortcut, confidence rose, and the shortcut turned into a guided
+tour: car parks first, then somebody else's wedding, then your
+own street rolling past the window for the second time. The line
+below is the whole story, told the way you would tell your boss
+while still holding your keys.
 """
 
 import os
 import sys
 from pathlib import Path
 
-EXCUSE = (
+# 110 characters, comfortably inside the 160-character brief, with
+# the three stops arranged smallest to most embarrassing.
+LINE = (
     "Sorry I'm late — my satnav found a 'faster route' through "
     "three car parks, a wedding, and my own street twice."
 )
 
-MAX_CHARS = 160
+LIMIT = 160
 
 
-def check(line: str) -> str:
-    """Refuse anything the brief would refuse."""
-    if not line or line != line.strip():
-        raise ValueError("the excuse must be present and trimmed")
-    if "\n" in line or "\r" in line:
-        raise ValueError("one line only")
-    if len(line) > MAX_CHARS:
-        raise ValueError(f"{len(line)} characters exceeds {MAX_CHARS}")
-    if "  " in line:
-        raise ValueError("single spaces only, so it reads clean aloud")
-    if not line[0].isupper():
-        raise ValueError("a boss-facing excuse starts with a capital")
-    return line
+def validate(text):
+    """Hold the line to the brief before anything is written."""
+    problems = []
+    if text != text.strip():
+        problems.append("leading or trailing space")
+    if "\n" in text or "\r" in text:
+        problems.append("more than one line")
+    if len(text) > LIMIT:
+        problems.append(f"{len(text)} characters, limit is {LIMIT}")
+    if "  " in text:
+        problems.append("double space")
+    if not text[:1].isupper():
+        problems.append("does not start with a capital")
+    if problems:
+        raise ValueError("; ".join(problems))
+    return text
 
 
-def output_path() -> Path:
-    """entry.txt inside the grader's output folder."""
+def destination():
+    """Where the grader expects the answer: entry.txt in its folder."""
     folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     folder.mkdir(parents=True, exist_ok=True)
     return folder / "entry.txt"
 
 
-def main() -> int:
-    line = check(EXCUSE)
-    target = output_path()
-    target.write_text(line, encoding="utf-8")
-    if target.read_text(encoding="utf-8") != line:
-        raise RuntimeError("what landed on disk is not the excuse")
-    print(f"wrote {len(line)} characters")
+def main():
+    text = validate(LINE)
+    path = destination()
+    path.write_text(text, encoding="utf-8")
+    if path.read_text(encoding="utf-8") != text:
+        raise RuntimeError("the file on disk is not the excuse")
+    print(f"entry.txt written: {len(text)} characters, one line")
     return 0
 
 
